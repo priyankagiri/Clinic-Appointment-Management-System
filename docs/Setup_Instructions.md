@@ -49,20 +49,7 @@ Expected output: `All MediTrack manual tests passed.`
 javadoc -quiet -Xdoclint:none -d docs/apidocs -sourcepath src/main/java -subpackages com.airtribe.meditrack
 ```
 
-Open `docs/apidocs/index.html` to browse the generated APIs.
-
-## Browser dashboard
-
-Open [index.html](../index.html) directly in a modern browser. This dashboard is a standalone demo; browser local storage is separate from the Java app's CSV data.
-
-The browser dashboard saves changes automatically:
-
-- Adding a doctor, patient, or appointment uses `localStorage`.
-- Cancelled appointments are also saved automatically.
-- Data remains in the same browser until browser storage is cleared.
-- Browser data is not written to the Java application's `data/*.csv` files.
-
-![MediTrack browser dashboard](./images/meditrack-dashboard.png)
+The command generates browsable API documentation under `docs/apidocs/`.
 
 ## Java data saving
 
@@ -82,8 +69,6 @@ To load the saved CSV data on the next launch:
 ```powershell
 java "-Dfile.encoding=UTF-8" -cp out com.airtribe.meditrack.Main --loadData
 ```
-
-The Java console and browser dashboard store data separately. Doctor, patient, or appointment changes made in one interface are not automatically transferred to the other.
 
 ## Useful source locations
 

@@ -2,8 +2,6 @@
 
 MediTrack is a Java 17 console application for maintaining clinic doctors, patients, appointments, and consultation bills. It demonstrates OOP, collections, generics, enums, cloning, CSV persistence, serialization, exceptions, concurrency basics, and Java streams.
 
-The optional browser dashboard is available at [index.html](./index.html). It is a standalone demo; its browser local storage is separate from the Java application's CSV files.
-
 ## Requirements
 
 - JDK 17 or newer (`java`, `javac`, and `javadoc` on `PATH`)
@@ -79,7 +77,7 @@ Generate API documentation locally:
 javadoc -quiet -Xdoclint:none -d docs/apidocs -sourcepath src/main/java -subpackages com.airtribe.meditrack
 ```
 
-Generated API documentation is available at [docs/apidocs/index.html](./docs/apidocs/index.html).
+The command generates browsable API documentation under `docs/apidocs/`.
 
 ## Project layout
 
