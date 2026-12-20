@@ -1,1 +1,0 @@
-packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html"},{"l":"com.airtribe.meditrack"},{"l":"com.airtribe.meditrack.constants"},{"l":"com.airtribe.meditrack.contracts"},{"l":"com.airtribe.meditrack.entity"},{"l":"com.airtribe.meditrack.exception"},{"l":"com.airtribe.meditrack.service"},{"l":"com.airtribe.meditrack.util"}];updateSearchResults();
