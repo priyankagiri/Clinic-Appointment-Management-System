@@ -7,7 +7,7 @@ public final class Validator {
     }
 
     public static String requireText(String value, String field) {
-        if (value == null || value.isBlank()) {
+        if (value == null || value.isBlank() || value.indexOf('\n') >= 0 || value.indexOf('\r') >= 0) {
             throw new IllegalArgumentException(field + " is required.");
         }
         return value.trim();

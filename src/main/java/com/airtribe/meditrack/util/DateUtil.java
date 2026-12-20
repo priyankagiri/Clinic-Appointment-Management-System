@@ -12,9 +12,9 @@ public final class DateUtil {
 
     public static LocalDateTime parseDateTime(String value) {
         try {
-            return LocalDateTime.parse(value, FORMATTER);
+            return LocalDateTime.parse(Validator.requireText(value, "Appointment date/time"), FORMATTER);
         } catch (DateTimeParseException e) {
-            throw new IllegalArgumentException("Use date and time format yyyy-MM-dd HH:mm.");
+            throw new IllegalArgumentException("Use date and time format yyyy-MM-dd HH:mm.", e);
         }
     }
 

@@ -459,6 +459,18 @@
     </form>
   </dialog>
 
+  <dialog id="doctorDialog" aria-labelledby="doctorDialogTitle">
+    <form id="doctorForm">
+      <div class="modal-head"><div><h2 id="doctorDialogTitle">Add a doctor</h2><p>Add a clinician to your clinic directory.</p></div><button type="button" class="close-button" data-close aria-label="Close">×</button></div>
+      <div class="modal-body">
+        <div class="field"><label for="doctorName">Full name</label><input id="doctorName" autocomplete="name" placeholder="e.g. Dr. Priya Kumar" required maxlength="80"></div>
+        <div class="field"><label for="doctorSpecialty">Specialization</label><select id="doctorSpecialty" required><option value="">Choose a specialization</option><option>Cardiology</option><option>Dermatology</option><option>General Medicine</option><option>Pediatrics</option><option>Neurology</option></select></div>
+        <div class="field"><label for="doctorFee">Consultation fee (INR)</label><input id="doctorFee" type="number" min="1" step="0.01" placeholder="750.00" required></div>
+      </div>
+      <div class="modal-foot"><button type="button" class="button secondary" data-close>Cancel</button><button type="submit" class="button">Add doctor</button></div>
+    </form>
+  </dialog>
+
   <dialog id="billDialog" aria-labelledby="billDialogTitle">
     <div class="modal-head"><div><h2 id="billDialogTitle">Consultation bill</h2><p id="billSubtitle">Appointment billing summary</p></div><button type="button" class="close-button" data-close aria-label="Close">×</button></div>
     <div class="bill-card">
@@ -500,7 +512,8 @@
           { id: "APT-2005", patientId: "PAT-1005", doctorId: "DOC-2", at: atTime(today, "15:00"), status: "Cancelled" }
         ],
         nextPatient: 1006,
-        nextAppointment: 2006
+        nextAppointment: 2006,
+        nextDoctor: 5
       };
 
       function atTime(date, time) {
@@ -526,11 +539,21 @@
           if (!Array.isArray(parsed.doctors) || !Array.isArray(parsed.patients) || !Array.isArray(parsed.appointments)) {
             throw new Error("Saved clinic data has an unexpected format.");
           }
+          parsed.nextPatient = parsed.nextPatient || nextSequence(parsed.patients, "PAT", 1001);
+          parsed.nextAppointment = parsed.nextAppointment || nextSequence(parsed.appointments, "APT", 2001);
+          parsed.nextDoctor = parsed.nextDoctor || nextSequence(parsed.doctors, "DOC", 1);
           return parsed;
         } catch (error) {
           console.error("Could not load MediTrack data:", error);
           return structuredClone(seedData);
         }
+      }
+
+      function nextSequence(items, prefix, fallback) {
+        return items.reduce((largest, item) => {
+          const match = new RegExp(`^${prefix}-(\\d+)$`).exec(item.id);
+          return match ? Math.max(largest, Number(match[1]) + 1) : largest;
+        }, fallback);
       }
 
       function saveState() {
@@ -591,12 +614,9 @@
         $("#pageSubtitle").textContent = subtitle;
         document.querySelector(".welcome .eyebrow").classList.toggle("hidden", currentView !== "dashboard");
         $("#bookButton").classList.remove("hidden");
-        $("#bookButton").textContent = currentView === "patients" ? "Register patient" : "Book an appointment";
-        if (currentView === "patients") {
-          $("#bookButton").innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Register patient';
-        } else if (currentView !== "doctors") {
-          $("#bookButton").innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Book an appointment';
-        }
+        const actionLabel = currentView === "patients" ? "Register patient"
+          : currentView === "doctors" ? "Add doctor" : "Book an appointment";
+        $("#bookButton").innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>${actionLabel}`;
         document.querySelectorAll(".nav button").forEach((button) => {
           const active = button.dataset.view === currentView;
           button.classList.toggle("active", active);
@@ -750,6 +770,12 @@
         $("#patientName").focus();
       }
 
+      function openDoctorDialog() {
+        $("#doctorForm").reset();
+        $("#doctorDialog").showModal();
+        $("#doctorName").focus();
+      }
+
       function openBill(appointmentId) {
         const appointment = state.appointments.find((item) => item.id === appointmentId);
         if (!appointment || appointment.status === "Cancelled") {
@@ -773,7 +799,11 @@
 
       document.querySelectorAll(".nav button").forEach((button) => button.addEventListener("click", () => setView(button.dataset.view)));
       document.querySelectorAll("[data-view-link]").forEach((button) => button.addEventListener("click", () => setView(button.dataset.viewLink)));
-      $("#bookButton").addEventListener("click", () => currentView === "patients" ? openPatientDialog() : openAppointmentDialog());
+      $("#bookButton").addEventListener("click", () => {
+        if (currentView === "patients") openPatientDialog();
+        else if (currentView === "doctors") openDoctorDialog();
+        else openAppointmentDialog();
+      });
       $("#viewAllButton").addEventListener("click", () => setView("appointments"));
       searchInput.addEventListener("input", renderTable);
       statusFilter.addEventListener("change", renderTable);
@@ -849,6 +879,24 @@
         $("#patientForm").reset();
         render();
         showToast(`Patient registered · ${patient.id}`);
+      });
+
+      $("#doctorForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const name = $("#doctorName").value.trim();
+        const specialty = $("#doctorSpecialty").value;
+        const fee = Number($("#doctorFee").value);
+        if (!name || !specialty || !Number.isFinite(fee) || fee <= 0) {
+          showToast("Enter a name, specialization, and positive consultation fee.");
+          return;
+        }
+        const doctor = { id: nextId("DOC", "nextDoctor"), name, specialty, fee };
+        state.doctors.push(doctor);
+        saveState();
+        $("#doctorDialog").close();
+        $("#doctorForm").reset();
+        render();
+        showToast(`Doctor added · ${doctor.id}`);
       });
 
       const prettyToday = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
